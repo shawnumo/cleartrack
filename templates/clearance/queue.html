@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Review queue{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <p class="eyebrow">{% for unit in units %}{{ unit.name }}{% if not forloop.last %} · {% endif %}{% empty %}No unit assigned{% endfor %}</p>
+    <h1>Review queue</h1>
+  </div>
+</header>
+
+<form class="toolbar" method="get">
+  <div class="tabs" role="tablist" aria-label="Filter by status">
+    {% for value, label in statuses %}
+      <a role="tab" href="?status={{ value }}{% if search %}&q={{ search|urlencode }}{% endif %}" {% if value == status %}aria-selected="true" class="active"{% endif %}>{{ label }}</a>
+    {% endfor %}
+  </div>
+  <input type="hidden" name="status" value="{{ status }}">
+  <label class="sr-only" for="q">Search</label>
+  <input type="search" id="q" name="q" value="{{ search }}" placeholder="Search matric no or name">
+  <button class="btn btn--ghost" type="submit">Search</button>
+</form>
+
+{% if not units %}
+  <p class="card">You are not an officer of any clearance unit yet. Ask the administrator to add you to your unit.</p>
+{% endif %}
+
+<div class="card table-card">
+  <table class="table">
+    <thead>
+      <tr><th scope="col">Matric no</th><th scope="col">Student</th><th scope="col">Unit</th><th scope="col">{% if status == 'pending' %}Waiting since{% else %}Last updated{% endif %}</th><th scope="col"><span class="sr-only">Action</span></th></tr>
+    </thead>
+    <tbody>
+      {% for item in items %}
+        <tr>
+          <td>{{ item.clearance.student.matric_no }}</td>
+          <td>{{ item.clearance.student.full_name }}</td>
+          <td>{{ item.unit.name }}
+            {% if item.unit.is_final_signoff and status == 'pending' %}
+              {% if item.open_units <= 1 %}<span class="badge badge--approved">Ready for sign-off</span>
+              {% else %}<span class="badge badge--pending">Waiting for {{ item.open_units|add:"-1" }} unit{{ item.open_units|add:"-1"|pluralize }}</span>{% endif %}
+            {% endif %}
+          </td>
+          <td>{{ item.updated_at|date:"j M Y, H:i" }}</td>
+          <td class="align-right"><a class="btn btn--small {% if status == 'pending' %}btn--primary{% else %}btn--ghost{% endif %}" href="{% url 'clearance:item' item.id %}">{% if status == 'pending' %}Review{% else %}View{% endif %}</a></td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="5" class="empty">No {{ status }} requests{% if search %} matching “{{ search }}”{% endif %}.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

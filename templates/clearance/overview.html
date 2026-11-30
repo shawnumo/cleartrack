@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}All students{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <p class="eyebrow">Registry</p>
+    <h1>Clearance across all students</h1>
+  </div>
+</header>
+
+<div class="grid grid--3">
+  <section class="card stat"><h2 class="stat__label">Final-year students</h2><p class="stat__value">{{ counts.students }}</p></section>
+  <section class="card stat"><h2 class="stat__label">Started clearance</h2><p class="stat__value">{{ counts.started }}</p></section>
+  <section class="card stat"><h2 class="stat__label">Fully cleared</h2><p class="stat__value">{{ counts.cleared }}</p></section>
+</div>
+
+<form class="toolbar" method="get">
+  <div class="tabs" aria-label="Filter by status">
+    <a href="?" {% if not status %}class="active"{% endif %}>All</a>
+    {% for value, label in statuses %}
+      <a href="?status={{ value }}" {% if value == status %}class="active"{% endif %}>{{ label }}</a>
+    {% endfor %}
+  </div>
+</form>
+
+<div class="card table-card">
+  <table class="table">
+    <thead>
+      <tr><th scope="col">Matric no</th><th scope="col">Student</th><th scope="col">Progress</th><th scope="col">Rejected</th><th scope="col">Status</th><th scope="col"><span class="sr-only">Links</span></th></tr>
+    </thead>
+    <tbody>
+      {% for c in clearances %}
+        <tr>
+          <td>{{ c.student.matric_no }}</td>
+          <td>{{ c.student.full_name }}</td>
+          <td>
+            <div class="progress progress--inline" aria-hidden="true"><span style="width: {% widthratio c.approved c.total 100 %}%"></span></div>
+            {{ c.approved }} / {{ c.total }}
+          </td>
+          <td>{% if c.rejected %}<span class="badge badge--rejected">{{ c.rejected }}</span>{% else %}0{% endif %}</td>
+          <td><span class="badge badge--{{ c.status }}">{{ c.get_status_display }}</span></td>
+          <td class="align-right"><a href="{% url 'academics:student_transcript' c.student.pk %}">Transcript</a></td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="6" class="empty">No clearances yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

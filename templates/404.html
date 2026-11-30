@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Not found{% endblock %}
+{% block content %}
+<section class="card narrow">
+  <h1>Page not found</h1>
+  <p>The page or record you asked for does not exist, or you do not have access to it.</p>
+  <p><a class="btn btn--primary" href="{% url 'core:dashboard' %}">Go to your dashboard</a></p>
+</section>
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Help{% endblock %}
+{% block content %}
+<header class="page-head"><div><p class="eyebrow">User support</p><h1>Help</h1></div></header>
+
+<div class="grid grid--2">
+  <section class="card">
+    <h2>For students</h2>
+    <ol>
+      <li>Log in with your matric number (for example <code>22/0101</code>).</li>
+      <li>Open <strong>Clearance</strong> and press <strong>Start my clearance</strong>. Every unit receives your request at once.</li>
+      <li>Watch each unit change from <span class="badge badge--pending">Pending</span> to <span class="badge badge--approved">Approved</span>.</li>
+      <li>If a unit shows <span class="badge badge--rejected">Rejected</span>, read the reason, fix the issue in person, then press <strong>Resubmit</strong>.</li>
+      <li>The Registry gives the final sign-off after every other unit has approved.</li>
+      <li>Open <strong>Transcript</strong> to see your results, GPA per semester and CGPA.</li>
+    </ol>
+  </section>
+  <section class="card">
+    <h2>For officers</h2>
+    <ol>
+      <li>Open <strong>Review queue</strong>. You see requests for your own unit only.</li>
+      <li>Press <strong>Review</strong>, check the student's record in your office, then <strong>Approve</strong> or <strong>Reject</strong>.</li>
+      <li>A rejection needs a reason. The student sees it word for word, so say exactly what to fix.</li>
+      <li>Every decision is recorded with your name and the time, and cannot be edited.</li>
+    </ol>
+    <h2>Questions and bugs</h2>
+    <p>Report problems on the project's GitHub Issues page using the bug report form.</p>
+  </section>
+</div>
+{% endblock %}

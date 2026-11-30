@@ -1,0 +1,3 @@
+-r requirements.txt
+# Linter and formatter used in CI (see pyproject.toml)
+ruff>=0.6

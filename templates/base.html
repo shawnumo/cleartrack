@@ -1,0 +1,56 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}ClearTrack{% endblock %} · ClearTrack</title>
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="topbar">
+    <div class="topbar__inner">
+      <a class="brand" href="{% url 'core:dashboard' %}">
+        <span class="brand__mark" aria-hidden="true">CT</span>
+        <span class="brand__name">ClearTrack</span>
+      </a>
+      {% if user.is_authenticated %}
+      <nav class="nav" aria-label="Main">
+        {% if user.is_student %}
+          <a href="{% url 'core:dashboard' %}" {% if request.resolver_match.url_name == 'dashboard' %}aria-current="page"{% endif %}>Dashboard</a>
+          <a href="{% url 'clearance:mine' %}" {% if request.resolver_match.url_name == 'mine' %}aria-current="page"{% endif %}>Clearance</a>
+          <a href="{% url 'academics:my_transcript' %}" {% if request.resolver_match.url_name == 'my_transcript' %}aria-current="page"{% endif %}>Transcript</a>
+        {% endif %}
+        {% if user.is_registry %}
+          <a href="{% url 'clearance:overview' %}" {% if request.resolver_match.url_name == 'overview' %}aria-current="page"{% endif %}>All students</a>
+        {% endif %}
+        {% if user.is_officer or user.is_registry %}
+          <a href="{% url 'clearance:queue' %}" {% if request.resolver_match.url_name == 'queue' %}aria-current="page"{% endif %}>Review queue</a>
+        {% endif %}
+        {% if user.is_system_admin %}
+          <a href="{% url 'admin:index' %}">Admin</a>
+        {% endif %}
+        <a href="{% url 'core:help' %}" {% if request.resolver_match.url_name == 'help' %}aria-current="page"{% endif %}>Help</a>
+      </nav>
+      <div class="account">
+        <span class="account__name">{{ user.get_full_name|default:user.username }} <small>{{ user.get_role_display }}</small></span>
+        <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="btn btn--ghost btn--small" type="submit">Log out</button></form>
+      </div>
+      {% endif %}
+    </div>
+  </header>
+
+  <main id="main" class="page">
+    {% if messages %}
+      <ul class="messages" role="status">
+        {% for message in messages %}<li class="message message--{{ message.tags }}">{{ message }}</li>{% endfor %}
+      </ul>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="footer">
+    <p>ClearTrack is open-source software released under the MIT licence. Built by SENG411 Group, Babcock University.</p>
+  </footer>
+</body>
+</html>

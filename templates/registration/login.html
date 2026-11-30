@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Log in{% endblock %}
+{% block content %}
+<section class="login">
+  <div class="login__intro">
+    <h1>Graduation clearance, without the queues.</h1>
+    <p>Follow every clearance signature in one place, see your transcript, and know exactly what is left.</p>
+  </div>
+  <form class="card login__card" method="post" action="{% url 'login' %}">
+    {% csrf_token %}
+    <h2>Log in</h2>
+    {% if form.errors %}
+      <p class="message message--error">Your username and password did not match. Try again.</p>
+    {% endif %}
+    <label for="id_username">Matric number or staff username</label>
+    <input type="text" name="username" id="id_username" autocomplete="username" placeholder="e.g. 22/0101" required autofocus value="{{ form.username.value|default:'' }}">
+    <label for="id_password">Password</label>
+    <input type="password" name="password" id="id_password" autocomplete="current-password" required>
+    <input type="hidden" name="next" value="{{ next }}">
+    <button class="btn btn--primary btn--block" type="submit">Log in</button>
+    <p class="muted small">Forgot your password? Contact the Registry help desk.</p>
+  </form>
+</section>
+{% endblock %}

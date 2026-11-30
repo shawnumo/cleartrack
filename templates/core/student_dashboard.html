@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <p class="eyebrow">{{ student.matric_no }} · {{ student.programme }} · {{ student.level }} level</p>
+    <h1>Welcome, {{ student.user.first_name|default:student.full_name }}</h1>
+  </div>
+</header>
+
+<div class="grid grid--3">
+  <section class="card stat">
+    <h2 class="stat__label">Clearance</h2>
+    {% if clearance %}
+      <p class="stat__value">{{ clearance.percent }}%</p>
+      <div class="progress" role="progressbar" aria-valuenow="{{ clearance.percent }}" aria-valuemin="0" aria-valuemax="100" aria-label="Clearance progress">
+        <span style="width: {{ clearance.percent }}%"></span>
+      </div>
+      <p class="muted">{% if clearance.status == 'cleared' %}Fully cleared{% else %}{{ clearance.progress.0 }} of {{ clearance.progress.1 }} units approved{% endif %}</p>
+    {% else %}
+      <p class="stat__value">Not started</p>
+      <p class="muted">Start when you have finished your final exams.</p>
+    {% endif %}
+    <a class="btn btn--primary" href="{% url 'clearance:mine' %}">{% if clearance %}View clearance{% else %}Start clearance{% endif %}</a>
+  </section>
+
+  <section class="card stat">
+    <h2 class="stat__label">CGPA</h2>
+    <p class="stat__value">{{ transcript.cgpa }}<small> / 5.00</small></p>
+    <p class="muted">{{ transcript.degree_class }}</p>
+    <a class="btn btn--ghost" href="{% url 'academics:my_transcript' %}">View transcript</a>
+  </section>
+
+  <section class="card stat">
+    <h2 class="stat__label">Credit units earned</h2>
+    <p class="stat__value">{{ transcript.total_units }}</p>
+    <p class="muted">Across {{ transcript.terms|length }} semester{{ transcript.terms|length|pluralize }}</p>
+  </section>
+</div>
+
+{% if clearance %}
+<section class="card">
+  <h2>Clearance at a glance</h2>
+  <ul class="unit-chips">
+    {% for item in clearance.items.all %}
+      <li class="chip chip--{{ item.status }}"><span class="dot" aria-hidden="true"></span>{{ item.unit.name }} <span class="sr-only">{{ item.get_status_display }}</span></li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+{% endblock %}

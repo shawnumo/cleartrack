@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Transcript · {{ student.matric_no }}{% endblock %}
+{% block content %}
+<header class="page-head no-print">
+  <div>
+    <p class="eyebrow">Unofficial transcript</p>
+    <h1>{{ student.full_name }}</h1>
+  </div>
+  <button class="btn btn--ghost" type="button" onclick="window.print()">Print</button>
+</header>
+
+<article class="card transcript">
+  <header class="transcript__head">
+    <div>
+      <p class="transcript__inst">{{ institution }}</p>
+      <h2>Student academic record</h2>
+      <p class="watermark">Unofficial copy: not valid without Registry seal</p>
+    </div>
+    <dl class="facts facts--compact">
+      <dt>Name</dt><dd>{{ student.full_name }}</dd>
+      <dt>Matric no</dt><dd>{{ student.matric_no }}</dd>
+      <dt>Programme</dt><dd>{{ student.programme }}</dd>
+      <dt>Department</dt><dd>{{ student.department }}</dd>
+      <dt>Entry session</dt><dd>{{ student.entry_session }}</dd>
+    </dl>
+  </header>
+
+  {% for term in transcript.terms %}
+    <section class="term">
+      <h3>{{ term.session }} · {{ term.semester }}</h3>
+      <table class="table table--dense">
+        <thead>
+          <tr><th scope="col">Code</th><th scope="col">Course title</th><th scope="col" class="num">Units</th><th scope="col" class="num">Score</th><th scope="col" class="num">Grade</th><th scope="col" class="num">Points</th><th scope="col" class="num">Units × points</th></tr>
+        </thead>
+        <tbody>
+          {% for line in term.lines %}
+            <tr{% if line.grade == 'F' %} class="row--fail"{% endif %}>
+              <td>{{ line.code }}</td><td>{{ line.title }}</td><td class="num">{{ line.units }}</td><td class="num">{{ line.score }}</td><td class="num">{{ line.grade }}</td><td class="num">{{ line.points }}</td><td class="num">{{ line.weighted_points|floatformat:2 }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+        <tfoot>
+          <tr>
+            <td colspan="2">Semester totals</td><td class="num">{{ term.total_units }}</td><td></td><td></td><td></td><td class="num">{{ term.total_points|floatformat:2 }}</td>
+          </tr>
+        </tfoot>
+      </table>
+      <p class="term__summary"><span>GPA <strong>{{ term.gpa }}</strong></span><span>Cumulative units <strong>{{ term.cumulative_units }}</strong></span><span>CGPA <strong>{{ term.cgpa }}</strong></span></p>
+    </section>
+  {% empty %}
+    <p class="empty">No results have been recorded yet.</p>
+  {% endfor %}
+
+  <footer class="transcript__foot">
+    <div class="summary">
+      <p>Total credit units: <strong>{{ transcript.total_units }}</strong></p>
+      <p>Cumulative GPA: <strong>{{ transcript.cgpa }}</strong> / 5.00</p>
+      <p>Class of degree (provisional): <strong>{{ transcript.degree_class }}</strong></p>
+    </div>
+    <div class="key">
+      <p class="small"><strong>Grading key</strong></p>
+      <p class="small">{% for band in grade_bands %}{{ band.letter }} {{ band.min_score|floatformat:0 }}–{{ band.max_score|floatformat:"-2" }} = {{ band.points|floatformat:0 }}{% if not forloop.last %} · {% endif %}{% endfor %}</p>
+      <p class="small muted">GPA = Σ(units × points) ÷ Σ units, rounded half up to 2 decimal places.</p>
+    </div>
+  </footer>
+</article>
+{% endblock %}

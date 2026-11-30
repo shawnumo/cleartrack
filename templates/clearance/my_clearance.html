@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}My clearance{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <p class="eyebrow">{{ student.matric_no }} · {{ student.full_name }}</p>
+    <h1>My clearance</h1>
+  </div>
+  {% if clearance %}
+    <span class="badge badge--{{ clearance.status }}">{{ clearance.get_status_display }}</span>
+  {% endif %}
+</header>
+
+{% if not clearance %}
+  <section class="card narrow">
+    <h2>You have not started clearance</h2>
+    <p>Starting sends a request to every unit at once: Department, Library, Bursary, Hall and the others. You can follow each one here instead of walking from office to office.</p>
+    <form method="post" action="{% url 'clearance:start' %}">
+      {% csrf_token %}
+      <button class="btn btn--primary" type="submit">Start my clearance</button>
+    </form>
+  </section>
+{% else %}
+  <section class="card">
+    <div class="progress-row">
+      <div class="progress progress--large" role="progressbar" aria-valuenow="{{ clearance.percent }}" aria-valuemin="0" aria-valuemax="100" aria-label="Clearance progress">
+        <span style="width: {{ clearance.percent }}%"></span>
+      </div>
+      <strong>{{ clearance.progress.0 }} / {{ clearance.progress.1 }} approved</strong>
+    </div>
+    {% if clearance.status == 'cleared' %}
+      <p class="message message--success">You are fully cleared (completed {{ clearance.completed_at|date:"j M Y" }}). Transcript requests open in the next release.</p>
+    {% endif %}
+  </section>
+
+  <ol class="units">
+    {% for item in clearance.items.all %}
+      <li class="card unit unit--{{ item.status }}">
+        <div class="unit__head">
+          <div>
+            <h2 class="unit__name">{{ item.unit.name }}</h2>
+            <p class="muted small">{{ item.unit.description }}</p>
+          </div>
+          <span class="badge badge--{{ item.status }}">{{ item.get_status_display }}</span>
+        </div>
+        {% if item.status == 'rejected' %}
+          <div class="callout callout--error">
+            <strong>Reason:</strong> {{ item.remark }}
+          </div>
+          <form method="post" action="{% url 'clearance:resubmit' item.id %}" class="inline-form">
+            {% csrf_token %}
+            <label class="sr-only" for="note-{{ item.id }}">What did you fix?</label>
+            <input type="text" name="note" id="note-{{ item.id }}" placeholder="What did you fix? (optional)" maxlength="300">
+            <button class="btn btn--primary btn--small" type="submit">Resubmit</button>
+          </form>
+        {% elif item.status == 'approved' and item.decided_at %}
+          <p class="muted small">Approved {{ item.decided_at|date:"j M Y, H:i" }}{% if item.remark %} · {{ item.remark }}{% endif %}</p>
+        {% endif %}
+        <details class="history">
+          <summary>History ({{ item.events.all|length }})</summary>
+          <ul>
+            {% for event in item.events.all %}
+              <li><time datetime="{{ event.created_at|date:'c' }}">{{ event.created_at|date:"j M Y, H:i" }}</time> · {{ event.get_action_display }}{% if event.actor %} by {{ event.actor.get_full_name|default:event.actor.username }}{% endif %}{% if event.note %}: “{{ event.note }}”{% endif %}</li>
+            {% endfor %}
+          </ul>
+        </details>
+      </li>
+    {% endfor %}
+  </ol>
+{% endif %}
+{% endblock %}

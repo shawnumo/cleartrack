@@ -1,0 +1,23 @@
+# SPDX-License-Identifier: MIT
+[project]
+name = "cleartrack"
+version = "0.1.0"
+description = "Open-source digital transcript and graduation clearance tracker for universities."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+
+# Coding standard (see docs/coding-standards.md). Run: ruff check . && ruff format --check .
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+extend-exclude = ["*/migrations/*", "notebooks"]
+
+[tool.ruff.lint]
+# E/W: pycodestyle, F: pyflakes (unused names, undefined names), I: import order,
+# B: common bugs, UP: modern Python syntax, DJ: Django-specific checks
+select = ["E", "W", "F", "I", "B", "UP", "DJ"]
+ignore = ["DJ001"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["accounts", "academics", "clearance", "core", "config"]

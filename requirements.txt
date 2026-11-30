@@ -1,0 +1,2 @@
+# Runtime dependencies. Django 5.2 is a long-term support release (supported to April 2028).
+Django>=5.2,<5.3

@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}{{ item.clearance.student.matric_no }} · {{ item.unit.name }}{% endblock %}
+{% block content %}
+{% with student=item.clearance.student %}
+<p><a href="{% url 'clearance:queue' %}">← Back to queue</a></p>
+<header class="page-head">
+  <div>
+    <p class="eyebrow">{{ item.unit.name }}</p>
+    <h1>{{ student.full_name }} <small class="muted">{{ student.matric_no }}</small></h1>
+  </div>
+  <span class="badge badge--{{ item.status }}">{{ item.get_status_display }}</span>
+</header>
+
+<div class="grid grid--2">
+  <section class="card">
+    <h2>Student</h2>
+    <dl class="facts">
+      <dt>Programme</dt><dd>{{ student.programme }}</dd>
+      <dt>Department</dt><dd>{{ student.department }}</dd>
+      <dt>Level</dt><dd>{{ student.level }}</dd>
+      <dt>Unit requirement</dt><dd>{{ item.unit.description|default:"—" }}</dd>
+    </dl>
+    {% if user.is_registry or user.is_system_admin %}
+      <p><a href="{% url 'academics:student_transcript' student.pk %}">Open transcript</a></p>
+    {% endif %}
+  </section>
+
+  <section class="card">
+    <h2>Decision</h2>
+    {% if item.status == 'pending' and can_decide %}
+      <form method="post" action="{% url 'clearance:decide' item.id %}">
+        {% csrf_token %}
+        <label for="remark">Remark <span class="muted">(required when rejecting)</span></label>
+        <textarea id="remark" name="remark" rows="3" placeholder="e.g. Overdue book: return it and pay the fine."></textarea>
+        <div class="button-row">
+          <button class="btn btn--success" type="submit" name="action" value="approve">Approve</button>
+          <button class="btn btn--danger" type="submit" name="action" value="reject">Reject</button>
+        </div>
+      </form>
+    {% elif item.status == 'pending' %}
+      <p>Only an officer of {{ item.unit.name }} can decide this request.</p>
+    {% else %}
+      <p>{{ item.get_status_display }} by {{ item.decided_by.get_full_name|default:item.decided_by.username|default:"—" }} on {{ item.decided_at|date:"j M Y, H:i" }}.</p>
+      {% if item.remark %}<p class="callout">{{ item.remark }}</p>{% endif %}
+    {% endif %}
+  </section>
+</div>
+
+<section class="card">
+  <h2>History</h2>
+  <ol class="timeline">
+    {% for event in events %}
+      <li><time datetime="{{ event.created_at|date:'c' }}">{{ event.created_at|date:"j M Y, H:i" }}</time> <strong>{{ event.get_action_display }}</strong>{% if event.actor %} by {{ event.actor.get_full_name|default:event.actor.username }}{% endif %}{% if event.note %}: “{{ event.note }}”{% endif %}</li>
+    {% endfor %}
+  </ol>
+</section>
+{% endwith %}
+{% endblock %}

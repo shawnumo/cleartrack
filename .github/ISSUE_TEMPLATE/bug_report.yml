@@ -1,0 +1,61 @@
+# Fields follow the Bugzilla bug attributes from the Week 3-4 lecture.
+name: Bug report
+description: Something in ClearTrack does not work as expected.
+title: "[Bug]: "
+labels: ["bug", "status: new"]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for reporting. Never paste real student data; use the demo accounts.
+  - type: input
+    id: summary
+    attributes:
+      label: Summary
+      description: One sentence describing the problem.
+    validations:
+      required: true
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      options: [accounts (login, roles), academics (results, GPA, transcript), clearance (units, decisions), user interface, documentation, setup / CI]
+    validations:
+      required: true
+  - type: dropdown
+    id: severity
+    attributes:
+      label: Severity
+      options: [blocker (app unusable), critical (data wrong or lost), major (feature broken), minor (workaround exists), trivial (cosmetic)]
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Log in as 22/0102
+        2. Open Clearance
+        3. Press Resubmit on Library
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected and actual result
+      placeholder: I expected ... but instead ...
+    validations:
+      required: true
+  - type: input
+    id: platform
+    attributes:
+      label: Platform and browser
+      placeholder: Windows 11, Chrome 131 / Android, Chrome
+  - type: input
+    id: version
+    attributes:
+      label: Version or commit
+      placeholder: v0.1.0 or the commit hash
+  - type: textarea
+    id: extra
+    attributes:
+      label: Screenshots, logs or attachments

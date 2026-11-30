@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Not allowed{% endblock %}
+{% block content %}
+<section class="card narrow">
+  <h1>You can't open this page</h1>
+  <p>Your role does not have access to it. If you think this is a mistake, contact the Registry help desk.</p>
+  <p><a class="btn btn--primary" href="{% url 'core:dashboard' %}">Go to your dashboard</a></p>
+</section>
+{% endblock %}
